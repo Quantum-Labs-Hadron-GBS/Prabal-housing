@@ -105,14 +105,6 @@
             color: var(--accent);
             margin-bottom: 12px;
         }
-        .visit-address {
-            font-style: normal;
-            line-height: 1.8;
-            margin-bottom: 30px;
-            padding-left: 16px;
-            border-left: 2px solid var(--accent);
-        }
-        .visit-address a { color: inherit; }
         .visit-actions { display: flex; flex-wrap: wrap; gap: 14px; }
         .visit-btn {
             display: inline-block;
@@ -151,23 +143,7 @@
             position: absolute;
             inset: 0;
             z-index: 1;
-            display: flex;
-            align-items: flex-end;
-            justify-content: flex-end;
-            padding: 14px;
-            text-decoration: none;
         }
-        .visit-map-hint {
-            background: rgba(10, 10, 10, 0.78);
-            color: #fff;
-            font-family: var(--font-ui);
-            font-size: 0.8rem;
-            letter-spacing: 0.05em;
-            padding: 8px 14px;
-            transition: background 0.3s ease;
-        }
-        .visit-map-link:hover .visit-map-hint,
-        .visit-map-link:focus-visible .visit-map-hint { background: #F17943; color: #0a0a0a; }
         .visit-map-link:focus-visible { outline: 2px solid #F17943; outline-offset: -2px; }
         @media (max-width: 900px) {
             .visit-grid { grid-template-columns: 1fr; gap: 36px; }
@@ -393,12 +369,6 @@
                         <p class="visit-eyebrow">Visit our office</p>
                         <h2 class="display-title" style="font-size: clamp(2.2rem, 4vw, 3.2rem); margin-bottom: 20px;">Schedule a meet</h2>
                         <p style="font-size: 1.05rem; opacity: 0.85; line-height: 1.7; margin-bottom: 24px;">Meet our advisors in person at our Baner office. Tell us what you are looking for and we will set up a time that suits you.</p>
-                        <address class="visit-address">
-                            <strong>PRABALHOUSING</strong><br>
-                            7th Floor, Pyramid Axis, Baner<br>
-                            Pune, Maharashtra 411045<br>
-                            <a href="tel:+918956603548">+91 89566 03548</a>
-                        </address>
                         <div class="visit-actions">
                             <a class="visit-btn visit-btn-primary" href="/contact?message=I%20would%20like%20to%20schedule%20a%20meeting%20at%20your%20Baner%20office.">Schedule a Meet</a>
                             <a class="visit-btn" href="https://www.google.com/maps/place/Prabalhousing/@18.5640124,73.7607444,15z/data=!3m1!4b1!4m6!3m5!1s0x3bc2bf9ba562806d:0x1de9c6892d80e921!8m2!3d18.5640127!4d73.7710442!16s%2Fg%2F11_0cdc5n4" target="_blank" rel="noopener noreferrer">Get Directions</a>
@@ -407,22 +377,12 @@
                     <div class="visit-map">
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3782.6!2d73.7710442!3d18.5640127!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf9ba562806d%3A0x1de9c6892d80e921!2sPrabalhousing!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" title="Map showing the PRABALHOUSING office in Baner, Pune" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1" aria-hidden="true"></iframe>
                         <a class="visit-map-link" href="https://www.google.com/maps/place/Prabalhousing/@18.5640124,73.7607444,15z/data=!3m1!4b1!4m6!3m5!1s0x3bc2bf9ba562806d:0x1de9c6892d80e921!8m2!3d18.5640127!4d73.7710442!16s%2Fg%2F11_0cdc5n4" target="_blank" rel="noopener noreferrer" aria-label="Open PRABALHOUSING in Google Maps">
-                            <span class="visit-map-hint">Open in Google Maps ↗</span>
                         </a>
                     </div>
                 </div>
             </div>
         </section>
     </main>
-
-    <!-- CTA Section -->
-    <section class="section cta-section" style="text-align: center; padding: 20px 5% 70px 5%; position: relative;">
-        <div class="container" style="position: relative; z-index: 2; max-width: 800px; margin: 0 auto;">
-            <h2 class="display-title" style="font-size: clamp(2.5rem, 4vw, 3.5rem); margin-bottom: 25px;">Ready to find your dream property?</h2>
-            <p style="font-size: 1.1rem; margin-bottom: 40px; opacity: 0.8; line-height: 1.6;">Whether you're looking for a luxury villa, commercial office, or investment property, our experts are here to guide you every step of the way.</p>
-            <a href="/contact" onmouseover="this.style.background='#F17943'; this.style.color='#0a0a0a';" onmouseout="this.style.background='rgba(241, 121, 67, 0.1)'; this.style.color='#F17943';" style="display: inline-block; padding: 14px 36px; border: 1px solid #F17943; background: rgba(241, 121, 67, 0.1); color: #F17943; text-decoration: none; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; transition: all 0.3s ease;">Contact Our Experts</a>
-        </div>
-    </section>
 
     <!-- Footer -->
     <footer class="footer" style="position: relative; overflow: hidden;">
