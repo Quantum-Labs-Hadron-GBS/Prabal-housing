@@ -26,12 +26,26 @@ import * as db from './db.js';
 import * as auth from './auth.js';
 import { handleForm, listEnquiries, enquiryFile, deleteEnquiry } from './forms.js';
 
+const CANONICAL_HOST = 'www.prabalhousing.com';
+const APEX_HOST = 'prabalhousing.com';
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
+
+        // One canonical origin: http:// and the bare domain → https://www. (single 301 hop).
+        // Other hosts (workers.dev previews, localhost) are left alone.
+        if (url.hostname === CANONICAL_HOST || url.hostname === APEX_HOST) {
+            if (url.hostname !== CANONICAL_HOST || url.protocol !== 'https:') {
+                url.hostname = CANONICAL_HOST;
+                url.protocol = 'https:';
+                url.port = '';
+                return Response.redirect(url.toString(), 301);
+            }
+        }
+
         try {
             if (!url.pathname.startsWith('/api/')) {
                 const response = await env.ASSETS.fetch(request);

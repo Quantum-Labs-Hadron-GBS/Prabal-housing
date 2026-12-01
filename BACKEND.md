@@ -5,7 +5,7 @@ The site runs on one Cloudflare Worker (`prabal-housing`):
 | What | Where |
 |---|---|
 | Website pages, CSS, JS, images | Served as static files from this folder |
-| `/api/*` | `worker/index.js` |
+| `/api/*`, plus the `http://` and bare-domain → `https://www.prabalhousing.com` 301 redirect | `worker/index.js` (every request passes through it first; both `prabalhousing.com` and `www.prabalhousing.com` must be Custom Domains on the Worker) |
 | Listings, admin accounts, enquiries | Cloudflare **D1** database `prabal-housing-db` |
 | Uploaded listing photos and résumés | Cloudflare **Workers KV** (created automatically) |
 | Notification emails | **Resend** (resend.com) |

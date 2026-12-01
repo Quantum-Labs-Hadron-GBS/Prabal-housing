@@ -10,4 +10,3 @@ wrangler.jsonc
 package.json
 package-lock.json
 *.md
-vercel.json
