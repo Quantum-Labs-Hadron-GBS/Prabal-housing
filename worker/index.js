@@ -25,9 +25,46 @@ import { HttpError, json, readJSON, randomId } from './util.js';
 import * as db from './db.js';
 import * as auth from './auth.js';
 import { handleForm, listEnquiries, enquiryFile, deleteEnquiry } from './forms.js';
+import { withProjectIndex } from './seo.js';
 
 const CANONICAL_HOST = 'www.prabalhousing.com';
 const APEX_HOST = 'prabalhousing.com';
+// Pages whose old ?query links (area filter, contact pre-fill) now live after the #,
+// so Google sees one URL per page instead of a copy per query.
+const FRAGMENT_QUERY_PAGES = new Set(['/properties', '/contact']);
+
+/**
+ * Returns the one canonical URL for a page request, or null when it is already canonical.
+ * Everything is fixed in a single permanent (301) hop, so Google drops the variants:
+ *   http://, bare domain        → https://www.prabalhousing.com
+ *   /about.html, /about/        → /about        (/index, /index.html → /)
+ *   /properties?q=Baner         → /properties#q=Baner
+ * Other hosts (workers.dev previews, localhost) only get the path clean-up.
+ */
+function canonicalURL(url, method) {
+    if (url.pathname.startsWith('/api/') || !['GET', 'HEAD'].includes(method)) return null;
+    const target = new URL(url);
+
+    if (url.hostname === CANONICAL_HOST || url.hostname === APEX_HOST) {
+        target.hostname = CANONICAL_HOST;
+        target.protocol = 'https:';
+        target.port = '';
+    }
+
+    let path = target.pathname;
+    if (/\/index(\.html)?$/.test(path)) path = path.replace(/index(\.html)?$/, '');
+    else if (path.endsWith('.html')) path = path.slice(0, -5);
+    if (path.length > 1) path = path.replace(/\/+$/, '');
+    target.pathname = path || '/';
+
+    if (FRAGMENT_QUERY_PAGES.has(target.pathname) && target.search && !target.hash) {
+        target.hash = target.search.slice(1);
+        target.search = '';
+    }
+
+    return target.toString() === url.toString() ? null : target.toString();
+}
+
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
@@ -35,31 +72,32 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
 
-        // One canonical origin: http:// and the bare domain → https://www. (single 301 hop).
-        // Other hosts (workers.dev previews, localhost) are left alone.
-        if (url.hostname === CANONICAL_HOST || url.hostname === APEX_HOST) {
-            if (url.hostname !== CANONICAL_HOST || url.protocol !== 'https:') {
-                url.hostname = CANONICAL_HOST;
-                url.protocol = 'https:';
-                url.port = '';
-                return Response.redirect(url.toString(), 301);
-            }
-        }
+        const canonical = canonicalURL(url, request.method);
+        if (canonical) return Response.redirect(canonical, 301);
 
         try {
             if (!url.pathname.startsWith('/api/')) {
-                const response = await env.ASSETS.fetch(request);
-                const contentType = response.headers.get('content-type') || '';
-                if (contentType.includes('text/html') && !contentType.includes('charset')) {
-                    const headers = new Headers(response.headers);
-                    headers.set('content-type', 'text/html; charset=utf-8');
-                    return new Response(response.body, {
-                        status: response.status,
-                        statusText: response.statusText,
-                        headers
-                    });
+                // /properties gets live listings written into its HTML, so always fetch the full
+                // page (no 304) and don't let browsers reuse an ETag for content that changes.
+                const isProjectPage = url.pathname === '/properties' && env.DB;
+                let assetRequest = request;
+                if (isProjectPage) {
+                    assetRequest = new Request(request);
+                    assetRequest.headers.delete('If-None-Match');
+                    assetRequest.headers.delete('If-Modified-Since');
                 }
-                return response;
+                let response = await env.ASSETS.fetch(assetRequest);
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('text/html')) return response;
+
+                const headers = new Headers(response.headers);
+                if (!contentType.includes('charset')) headers.set('content-type', 'text/html; charset=utf-8');
+                if (isProjectPage) {
+                    headers.delete('ETag');
+                    headers.set('Cache-Control', 'no-cache');
+                }
+                response = new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+                return isProjectPage && response.status === 200 ? withProjectIndex(response, env) : response;
             }
             if (!env.DB || !env.FILES) throw new HttpError(503, 'The database or file storage is not connected. See BACKEND.md.');
 

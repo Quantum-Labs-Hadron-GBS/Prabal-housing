@@ -867,7 +867,7 @@ function initLeadForm() {
                     name: data.name, phone: data.phone, bhk: data.bhk || '', message: summary
                 });
                 track('lead_submit', { method: 'contact_page' });
-                window.location.href = `/contact?${params.toString()}`;
+                window.location.href = `/contact#${params.toString()}`;
                 return;
             }
 
@@ -950,11 +950,13 @@ function initTracking() {
     sections.forEach(s => io.observe(s));
 }
 
-// /contact?name=..&phone=..&bhk=..&message=.. -> pre-fill the contact form
+// /contact#name=..&phone=..&bhk=..&message=.. (or the older ?query form) -> pre-fill the contact form.
+// The # form keeps these out of Google, which would otherwise index every variant as its own page.
 function initContactPagePrefill() {
     const form = document.querySelector('.contact-form-wrapper form');
-    if (!form || !window.location.search) return;
-    const params = new URLSearchParams(window.location.search);
+    const query = window.location.hash.slice(1) || window.location.search.slice(1);
+    if (!form || !query) return;
+    const params = new URLSearchParams(query);
     const set = (sel, val) => {
         const el = form.querySelector(sel);
         if (el && val) el.value = val;

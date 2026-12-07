@@ -36,7 +36,7 @@
             ? `Hi, I saw ${p.title} (${p.location}) is closed. Please share similar options.`
             : `Hi, I'm interested in ${p.title} at ${p.location}. Please share the best price.`;
         const params = new URLSearchParams({ message, bhk: bhkSlug(p.configurations) });
-        return `/contact?${params.toString()}`;
+        return `/contact#${params.toString()}`;
     }
 
     function cardHTML(p, { onHomepage = false } = {}) {
@@ -142,13 +142,13 @@
                 ? list.map(p => cardHTML(p)).join('')
                 : `<div class="listings-empty">
                        <p>No properties match your search right now. New projects come to us early, so please contact us.</p>
-                       <a class="btn-premium btn-solid" href="/contact?message=${encodeURIComponent('Hi, please tell me about upcoming projects that match my needs.')}">Contact Us</a>
+                       <a class="btn-premium btn-solid" href="/contact#message=${encodeURIComponent('Hi, please tell me about upcoming projects that match my needs.')}">Contact Us</a>
                    </div>`;
             animateStamps(grid);
         };
 
         if (form) {
-            const urlParams = new URLSearchParams(window.location.search);
+            const urlParams = new URLSearchParams(window.location.hash.slice(1) || window.location.search.slice(1));
             if (urlParams.has('q')) {
                 const searchInput = form.elements['q'];
                 if (searchInput) searchInput.value = urlParams.get('q');
