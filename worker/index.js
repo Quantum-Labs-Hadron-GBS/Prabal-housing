@@ -32,6 +32,7 @@ const APEX_HOST = 'prabalhousing.com';
 // Pages whose old ?query links (area filter, contact pre-fill) now live after the #,
 // so Google sees one URL per page instead of a copy per query.
 const FRAGMENT_QUERY_PAGES = new Set(['/properties', '/contact']);
+const FRAGMENT_KEYS = ['q', 'message', 'name', 'phone', 'bhk'];
 
 /**
  * Returns the one canonical URL for a page request, or null when it is already canonical.
@@ -57,9 +58,17 @@ function canonicalURL(url, method) {
     if (path.length > 1) path = path.replace(/\/+$/, '');
     target.pathname = path || '/';
 
-    if (FRAGMENT_QUERY_PAGES.has(target.pathname) && target.search && !target.hash) {
-        target.hash = target.search.slice(1);
-        target.search = '';
+    // Move only the site's own filter / pre-fill values; tracking tags (utm_*, fbclid, gclid…)
+    // stay in the query so Google Tag Manager and Meta Pixel can still read them.
+    if (FRAGMENT_QUERY_PAGES.has(target.pathname) && !target.hash) {
+        const own = new URLSearchParams();
+        for (const key of FRAGMENT_KEYS) {
+            if (target.searchParams.has(key)) {
+                own.set(key, target.searchParams.get(key));
+                target.searchParams.delete(key);
+            }
+        }
+        if ([...own.keys()].length) target.hash = own.toString();
     }
 
     return target.toString() === url.toString() ? null : target.toString();
